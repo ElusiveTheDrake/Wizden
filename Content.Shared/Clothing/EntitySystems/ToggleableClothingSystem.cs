@@ -47,6 +47,7 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
         SubscribeLocalEvent<ToggleableClothingComponent, InventoryRelayedEvent<GetVerbsEvent<EquipmentVerb>>>(GetRelayedVerbs);
         SubscribeLocalEvent<ToggleableClothingComponent, GetVerbsEvent<EquipmentVerb>>(OnGetVerbs);
         SubscribeLocalEvent<AttachedClothingComponent, GetVerbsEvent<EquipmentVerb>>(OnGetAttachedStripVerbsEvent);
+        SubscribeLocalEvent<ToggleableClothingComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAltVerbs);
         SubscribeLocalEvent<ToggleableClothingComponent, ToggleClothingDoAfterEvent>(OnDoAfterComplete);
     }
 
@@ -64,7 +65,7 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
             return;
 
         var wearer = Transform(uid).ParentUid;
-        if (args.User != wearer && component.StripDelay == null)
+        if (args.User == wearer)
             return;
 
         var verb = new EquipmentVerb()
@@ -86,6 +87,27 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
         args.Verbs.Add(verb);
     }
 
+    private void OnGetAltVerbs(EntityUid uid, ToggleableClothingComponent component, GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || component.ClothingUid == null || component.Container == null)
+            return;
+
+        if (!_inventorySystem.InSlotWithFlags(uid, component.RequiredFlags))
+            return;
+
+        var wearer = Transform(uid).ParentUid;
+        if (args.User != wearer)
+            return;
+
+        var verb = new AlternativeVerb()
+        {
+            Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/outfit.svg.192dpi.png")),
+            Text = Loc.GetString(component.VerbText),
+            Act = () => ToggleClothing(args.User, uid, component),
+        };
+        args.Verbs.Add(verb);
+    }
+
     private void StartDoAfter(EntityUid user, EntityUid item, EntityUid wearer, ToggleableClothingComponent component)
     {
         if (component.StripDelay == null)
@@ -101,6 +123,7 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
             // server-side at the moment.
             // TODO BUI REFACTOR.
             DistanceThreshold = 2,
+            Hidden = stealth,
         };
 
         if (!_doAfter.TryStartDoAfter(args))

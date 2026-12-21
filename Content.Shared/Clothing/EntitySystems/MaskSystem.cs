@@ -64,6 +64,9 @@ public sealed partial class MaskSystem : EntitySystem
             || !mask.Comp.IsToggleable)
             return;
 
+        if (evArgs.User == Transform(mask).ParentUid)
+            return;
+
         var dir = mask.Comp.IsToggled ? "up" : "down";
 
         EquipmentVerb verb = new()
@@ -76,6 +79,35 @@ public sealed partial class MaskSystem : EntitySystem
         };
 
         evArgs.Verbs.Add(verb);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGetAltVerbs(Entity<MaskComponent> mask, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess
+            || !args.CanInteract
+            || args.Hands is null
+            || !mask.Comp.IsToggleable)
+            return;
+
+        if (args.User != Transform(mask).ParentUid)
+            return;
+
+        if (!_inventorySystem.InSlotWithFlags(mask.Owner, SlotFlags.MASK))
+            return;
+
+        var dir = mask.Comp.IsToggled ? "up" : "down";
+        var user = args.User;
+
+        AlternativeVerb verb = new()
+        {
+            Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/dot.svg.192dpi.png")),
+            Act = () => TryToggleMask(mask, user),
+            Text = Loc.GetString($"verb-name-mask-pull-{dir}"),
+            Message = Loc.GetString($"verb-description-mask-pull-{dir}"),
+        };
+
+        args.Verbs.Add(verb);
     }
 
     [SubscribeLocalEvent]
