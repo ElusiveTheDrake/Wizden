@@ -93,9 +93,6 @@ public sealed partial class MaskSystem : EntitySystem
         if (args.User != Transform(mask).ParentUid)
             return;
 
-        if (!_inventorySystem.InSlotWithFlags(mask.Owner, SlotFlags.MASK))
-            return;
-
         var dir = mask.Comp.IsToggled ? "up" : "down";
         var user = args.User;
 

@@ -49,6 +49,7 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
         SubscribeLocalEvent<AttachedClothingComponent, GetVerbsEvent<EquipmentVerb>>(OnGetAttachedStripVerbsEvent);
         SubscribeLocalEvent<ToggleableClothingComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAltVerbs);
         SubscribeLocalEvent<ToggleableClothingComponent, ToggleClothingDoAfterEvent>(OnDoAfterComplete);
+        SubscribeLocalEvent<AttachedClothingComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAttachedAltVerbs);
     }
 
     private void GetRelayedVerbs(EntityUid uid, ToggleableClothingComponent component, InventoryRelayedEvent<GetVerbsEvent<EquipmentVerb>> args)
@@ -68,21 +69,15 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
         if (args.User == wearer)
             return;
 
+        if (component.StripDelay == null)
+            return;
+
         var verb = new EquipmentVerb()
         {
             Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/outfit.svg.192dpi.png")),
             Text = Loc.GetString(component.VerbText),
+            Act = () => StartDoAfter(args.User, uid, wearer, component),
         };
-
-        if (args.User == wearer)
-        {
-            verb.EventTarget = uid;
-            verb.ExecutionEventArgs = new ToggleClothingEvent() { Performer = args.User };
-        }
-        else
-        {
-            verb.Act = () => StartDoAfter(args.User, uid, Transform(uid).ParentUid, component);
-        }
 
         args.Verbs.Add(verb);
     }
@@ -106,6 +101,14 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
             Act = () => ToggleClothing(args.User, uid, component),
         };
         args.Verbs.Add(verb);
+    }
+
+    private void OnGetAttachedAltVerbs(EntityUid uid, AttachedClothingComponent component, GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!TryComp<ToggleableClothingComponent>(component.AttachedUid, out var toggleable))
+            return;
+
+        OnGetAltVerbs(component.AttachedUid, toggleable, args);
     }
 
     private void StartDoAfter(EntityUid user, EntityUid item, EntityUid wearer, ToggleableClothingComponent component)
