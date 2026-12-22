@@ -4,6 +4,7 @@ using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Verbs;
+using Content.Shared.Inventory;
 using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Serialization;
@@ -19,6 +20,7 @@ public sealed partial class FoldableSystem : EntitySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private AnchorableSystem _anchorable = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private InventorySystem _inventorySystem = default!;
 
     public override void Initialize()
     {
@@ -146,6 +148,9 @@ public sealed partial class FoldableSystem : EntitySystem
     private void AddFoldVerb(EntityUid uid, FoldableComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
         if (!args.CanAccess || !args.CanInteract || args.Hands == null)
+            return;
+
+        if (_inventorySystem.InSlotWithFlags(uid, SlotFlags.MASK))
             return;
 
         AlternativeVerb verb = new()
