@@ -90,11 +90,8 @@ public sealed partial class MaskSystem : EntitySystem
             || !mask.Comp.IsToggleable)
             return;
 
-        if (args.User != Transform(mask).ParentUid)
-            return;
-
-        if (TryComp<FoldableComponent>(mask, out _)
-            && !_inventorySystem.InSlotWithFlags(mask.Owner, SlotFlags.MASK))
+        if (args.User != Transform(mask).ParentUid
+            || !_inventorySystem.InSlotWithFlags(mask.Owner, SlotFlags.MASK))
             return;
 
         var dir = mask.Comp.IsToggled ? "up" : "down";
@@ -105,7 +102,7 @@ public sealed partial class MaskSystem : EntitySystem
             Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/dot.svg.192dpi.png")),
             Act = () => TryToggleMask(mask, user),
             Text = Loc.GetString($"verb-name-mask-pull-{dir}"),
-            Message = Loc.GetString($"verb-description-mask-pull-{dir}"),
+            Message = Loc.GetString($"verb-description-mask-pull-{dir}-self"),
         };
 
         args.Verbs.Add(verb);

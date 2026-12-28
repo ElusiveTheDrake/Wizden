@@ -1,10 +1,11 @@
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Construction.EntitySystems;
+using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Verbs;
-using Content.Shared.Inventory;
 using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Serialization;
@@ -150,7 +151,11 @@ public sealed partial class FoldableSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || args.Hands == null)
             return;
 
-        if (_inventorySystem.InSlotWithFlags(uid, SlotFlags.MASK))
+        // A toggleable mask worn in the mask slot is handled by MaskSystem's alt-verb.
+        // Other foldables that can occupy the mask slot (e.g. the clown wig/mask) must still fold.
+        if (_inventorySystem.InSlotWithFlags(uid, SlotFlags.MASK)
+            && TryComp<MaskComponent>(uid, out var mask)
+            && mask.IsToggleable)
             return;
 
         AlternativeVerb verb = new()
