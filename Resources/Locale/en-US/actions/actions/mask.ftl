@@ -3,8 +3,10 @@ action-mask-pull-down-popup-message = You pull down your {$mask}.
 
 verb-name-mask-pull-up = Pull Mask Up
 verb-description-mask-pull-up = Pull their mask up.
+verb-description-mask-pull-up-self = Pull your mask up.
 verb-name-mask-pull-down = Pull Mask Down
 verb-description-mask-pull-down = Pull their mask down.
+verb-description-mask-pull-down-self = Pull your mask up.
 
 verb-mask-pull-up-popup-message = {CAPITALIZE(THE($puller))} is pulling your {$mask} up!
 verb-mask-pull-down-popup-message = {CAPITALIZE(THE($puller))} is pulling your {$mask} down!
